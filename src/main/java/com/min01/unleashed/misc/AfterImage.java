@@ -20,8 +20,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class AfterImage<T extends LivingEntity>
 {
@@ -57,12 +55,11 @@ public class AfterImage<T extends LivingEntity>
 	}
 	
 	@SuppressWarnings("unchecked")
-	@OnlyIn(Dist.CLIENT)
 	public <M extends EntityModel<T>> void render(PoseStack stack, MultiBufferSource bufferSource, RenderType renderType, int packedLight, float partialTicks, float alpha)
 	{
 		T living = this.entity;
 		EntityRenderer<?> renderer = UnleashedClientUtil.MC.getEntityRenderDispatcher().getRenderer(living);
-        boolean shouldSit = living.isPassenger() && (living.getVehicle() != null && living.getVehicle().shouldRiderSit());
+        boolean shouldSit = living.isPassenger();
     	Vec3 camPos = UnleashedClientUtil.MC.gameRenderer.getMainCamera().getPosition();
         double x = Mth.lerp((double)partialTicks, living.xOld, living.getX());
         double y = Mth.lerp((double)partialTicks, living.yOld, living.getY());
@@ -104,12 +101,11 @@ public class AfterImage<T extends LivingEntity>
     	}
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public void addAfterImage()
 	{
 		T living = this.entity;
-		float partialTicks = UnleashedClientUtil.MC.getPartialTick();
-        boolean shouldSit = living.isPassenger() && (living.getVehicle() != null && living.getVehicle().shouldRiderSit());
+		float partialTicks = UnleashedClientUtil.MC.getFrameTime();
+        boolean shouldSit = living.isPassenger();
         double x = Mth.lerp((double)partialTicks, living.xOld, living.getX());
         double y = Mth.lerp((double)partialTicks, living.yOld, living.getY());
         double z = Mth.lerp((double)partialTicks, living.zOld, living.getZ());

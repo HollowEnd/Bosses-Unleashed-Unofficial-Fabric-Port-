@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class CelestialFieldDimensionSpecialEffects extends DimensionSpecialEffects
 {
-	private static final ResourceLocation NEBULA_LOCATION = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/environment/nebula.png");
+	private static final ResourceLocation NEBULA_LOCATION = new ResourceLocation(BossesUnleashed.MODID, "textures/environment/nebula.png");
 	
 	@Nullable
 	private VertexBuffer skyBuffer;
@@ -42,8 +42,6 @@ public class CelestialFieldDimensionSpecialEffects extends DimensionSpecialEffec
 	public CelestialFieldDimensionSpecialEffects()
 	{
 		super(Float.NaN, true, DimensionSpecialEffects.SkyType.NONE, true, false);
-		this.createLightSky();
-		this.createDarkSky();
 	}
 
 	@Override
@@ -64,9 +62,13 @@ public class CelestialFieldDimensionSpecialEffects extends DimensionSpecialEffec
 		return null;
 	}
 
-	@Override
 	public boolean renderSky(ClientLevel level, int ticks, float partialTick, PoseStack poseStack, Camera camera, Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog)
 	{
+		if (this.skyBuffer == null || this.darkBuffer == null)
+		{
+			this.createLightSky();
+			this.createDarkSky();
+		}
 		Minecraft minecraft = UnleashedClientUtil.MC;
 		FogRenderer.levelFogColor();
 		BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();

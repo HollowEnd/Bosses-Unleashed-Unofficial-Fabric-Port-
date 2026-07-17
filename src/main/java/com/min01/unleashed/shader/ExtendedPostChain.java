@@ -22,7 +22,7 @@ public class ExtendedPostChain extends PostChain
 	
 	public ExtendedPostChain(String domain, String name) throws JsonSyntaxException, IOException
 	{
-		this(UnleashedClientUtil.MC.getTextureManager(), UnleashedClientUtil.MC.getResourceManager(), UnleashedClientUtil.MC.getMainRenderTarget(), ResourceLocation.fromNamespaceAndPath(domain, "shaders/post/" + name + ".json"));
+		this(UnleashedClientUtil.MC.getTextureManager(), UnleashedClientUtil.MC.getResourceManager(), UnleashedClientUtil.MC.getMainRenderTarget(), new ResourceLocation(domain, "shaders/post/" + name + ".json"));
 		this.resize(UnleashedClientUtil.MC.getWindow().getWidth(), UnleashedClientUtil.MC.getWindow().getHeight());
 	}
 

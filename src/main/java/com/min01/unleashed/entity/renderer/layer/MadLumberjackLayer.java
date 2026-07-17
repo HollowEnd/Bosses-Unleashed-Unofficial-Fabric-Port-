@@ -26,19 +26,19 @@ public class MadLumberjackLayer extends RenderLayer<MadLumberjackEntity, MadLumb
 	{
 		if(entity.getAnimationState() == 0 && entity.getAnimationTick() > 0 && entity.getPhase() >= 2)
 		{
-			ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/infected_brute.png");
+			ResourceLocation texture = new ResourceLocation(BossesUnleashed.MODID, "textures/entity/infected_brute.png");
 			RenderType cutout = RenderType.entityCutoutNoCull(texture);
 			this.coloredGlowingModelCopyLayerRender(this.getParentModel(), this.getParentModel(), cutout, poseStack, bufferIn, packedLightIn, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, 1.0F, 1.0F, 1.0F, 1.0F);
 			
 			poseStack.pushPose();
 			poseStack.scale(1.001F, 1.001F, 1.001F);
 			
-			ResourceLocation alphaTexture = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/mad_lumberjack_alpha.png");
+			ResourceLocation alphaTexture = new ResourceLocation(BossesUnleashed.MODID, "textures/entity/mad_lumberjack_alpha.png");
 			RenderType alpha = RenderType.dragonExplosionAlpha(alphaTexture);
 			float a = Mth.lerp((40.0F - entity.getAnimationTick()) / 40.0F, 0, 1);
 			this.coloredGlowingModelCopyLayerRender(this.getParentModel(), this.getParentModel(), alpha, poseStack, bufferIn, packedLightIn, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, 1.0F, 1.0F, 1.0F, a);
 			
-			ResourceLocation decalTexture = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/mad_lumberjack.png");
+			ResourceLocation decalTexture = new ResourceLocation(BossesUnleashed.MODID, "textures/entity/mad_lumberjack.png");
 			RenderType decal = RenderType.entityDecal(decalTexture);
 			this.coloredGlowingModelCopyLayerRender(this.getParentModel(), this.getParentModel(), decal, poseStack, bufferIn, packedLightIn, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, 1.0F, 1.0F, 1.0F, 1.0F);
 

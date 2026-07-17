@@ -4,7 +4,7 @@
 	],
 	"passes": [
 		{
-			"name": "bossesunleashed:shockwave",
+			"name": "bossesunleashed_shockwave",
 			"intarget": "minecraft:main",
 			"outtarget": "swap",
 			"auxtargets": [

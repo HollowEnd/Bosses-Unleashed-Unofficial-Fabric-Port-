@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class MadLumberjackModel extends HierarchicalModel<MadLumberjackEntity>
 {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "mad_lumberjack"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(BossesUnleashed.MODID, "mad_lumberjack"), "main");
 	public final ModelPart root;
 	public final ModelPart bone;
 	public final ModelPart bone2;

@@ -75,7 +75,7 @@ public class MadLumberjackRenderer extends MobRenderer<MadLumberjackEntity, MadL
 	{
 		float passedTick = startTick - pEntity.getAnimationTick();
 		float lerp = Mth.lerp((float) passedTick / 3.0F, 0, 3);
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/shotgun_fire" + (int) lerp + ".png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/shotgun_fire" + (int) lerp + ".png");
 	}
 
 	@Override
@@ -83,8 +83,8 @@ public class MadLumberjackRenderer extends MobRenderer<MadLumberjackEntity, MadL
 	{
 		if(pEntity.getPhase() >= 2)
 		{
-			return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/infected_brute.png");
+			return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/infected_brute.png");
 		}
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/mad_lumberjack.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/mad_lumberjack.png");
 	}
 }

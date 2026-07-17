@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public class LumberjackHutStructure extends Structure
 {
 	public static final Codec<LumberjackHutStructure> CODEC = simpleCodec(LumberjackHutStructure::new);
-	public static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "lumberjack_hut");
+	public static final ResourceLocation LOCATION = new ResourceLocation(BossesUnleashed.MODID, "lumberjack_hut");
 	
 	public LumberjackHutStructure(StructureSettings pSettings)
 	{

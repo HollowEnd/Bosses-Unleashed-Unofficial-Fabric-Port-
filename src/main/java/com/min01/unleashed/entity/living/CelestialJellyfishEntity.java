@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.min01.unleashed.config.UnleashedConfig;
 import com.min01.unleashed.entity.AbstractAnimatableFlyingMonster;
 import com.min01.unleashed.entity.BlackholeEntity;
 import com.min01.unleashed.entity.CameraShakeEntity;
@@ -110,8 +111,8 @@ public class CelestialJellyfishEntity extends AbstractAnimatableFlyingMonster im
     public static AttributeSupplier.Builder createAttributes()
     {
         return Monster.createMonsterAttributes()
-        		.add(Attributes.MAX_HEALTH, 200.0F)
-        		.add(Attributes.ATTACK_DAMAGE, 25.0F)
+				.add(Attributes.MAX_HEALTH, UnleashedConfig.celestialJellyfishHealth.get())
+				.add(Attributes.ATTACK_DAMAGE, UnleashedConfig.celestialJellyfishDamage.get())
         		.add(Attributes.FOLLOW_RANGE, 200.0F)
         		.add(Attributes.ARMOR, 12.0F)
         		.add(Attributes.ARMOR_TOUGHNESS, 12.0F)

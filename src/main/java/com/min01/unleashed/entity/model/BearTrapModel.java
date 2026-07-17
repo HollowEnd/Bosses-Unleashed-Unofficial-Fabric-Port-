@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class BearTrapModel extends HierarchicalModel<BearTrapEntity>
 {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "bear_trap"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(BossesUnleashed.MODID, "bear_trap"), "main");
 	private final ModelPart root;
 
 	public BearTrapModel(ModelPart root)

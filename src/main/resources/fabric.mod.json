@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "bossesunleashed",
+  "version": "${version}",
+  "name": "Bosses Unleashed",
+  "description": "An unofficial Fabric port of Bosses Unleashed for Minecraft 1.20.1.",
+  "authors": [
+    "min01"
+  ],
+  "contributors": [
+    "SupremeKingOfCats (original artist)",
+    "hite1207 (original CurseForge project owner)",
+    "saga5368965-dev (Japanese translation)",
+    "HollowEnd (Fabric port maintainer)",
+    "Unofficial Fabric port contributors"
+  ],
+  "contact": {
+    "sources": "https://github.com/HollowEnd/Bosses-Unleashed-Unofficial-Fabric-Port-",
+    "issues": "https://github.com/HollowEnd/Bosses-Unleashed-Unofficial-Fabric-Port-/issues"
+  },
+  "license": "GPL-3.0-only",
+  "custom": {
+    "bossesunleashed:upstream": {
+      "homepage": "https://www.curseforge.com/minecraft/mc-mods/bosses-unleashed",
+      "sources": "https://github.com/min2222/Bosses-Unleashed"
+    },
+    "bossesunleashed:distribution": {
+      "status": "unofficial-fabric-port",
+      "modified": "2026"
+    }
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.min01.unleashed.BossesUnleashed"
+    ],
+    "client": [
+      "com.min01.unleashed.BossesUnleashedClient"
+    ]
+  },
+  "mixins": [
+    "unleashed.mixin.json"
+  ],
+  "accessWidener": "bossesunleashed.accesswidener",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=17",
+    "fabric-api": ">=0.92.9"
+  },
+  "suggests": {
+    "graveyard": "*"
+  }
+}

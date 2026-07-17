@@ -1,6 +1,5 @@
 package com.min01.unleashed.util;
 
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -10,10 +9,9 @@ import java.util.stream.Collectors;
 import org.joml.Math;
 
 import com.google.common.collect.ImmutableList;
-import com.min01.unleashed.capabilities.DashCapabilityImpl;
 import com.min01.unleashed.capabilities.IDashCapability;
+import com.min01.unleashed.capabilities.UnleashedCapabilities;
 
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +33,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -46,14 +43,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.LogicalSidedProvider;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 public class UnleashedUtil 
 {
-	public static final Method GET_ENTITY = ObfuscationReflectionHelper.findMethod(Level.class, "m_142646_");
-	
     public static float rotlerp(float start, float end, float maxStep) 
     {
         float delta = Mth.wrapDegrees(end - start);
@@ -163,41 +155,33 @@ public class UnleashedUtil
 	
 	public static void tickDash(LivingEntity entity)
 	{
-		IDashCapability cap = entity.getCapability(DashCapabilityImpl.DASH).orElse(new DashCapabilityImpl(entity));
-		cap.tick(entity);
+		if (entity instanceof Player player)
+		{
+			UnleashedCapabilities.get(player).tick(entity);
+		}
 	}
 	
 	public static void setDashTick(LivingEntity entity, int tick)
 	{
-		IDashCapability cap = entity.getCapability(DashCapabilityImpl.DASH).orElse(new DashCapabilityImpl(entity));
-		cap.setDashTick(tick);
+		if (entity instanceof Player player)
+		{
+			UnleashedCapabilities.get(player).setDashTick(tick);
+		}
 	}
 	
 	public static boolean isDash(LivingEntity entity)
 	{
-		IDashCapability cap = entity.getCapability(DashCapabilityImpl.DASH).orElse(new DashCapabilityImpl(entity));
-		return cap.isDash();
+		return entity instanceof Player player && UnleashedCapabilities.get(player).isDash();
 	}
 	
 	public static int getDashTick(LivingEntity entity)
 	{
-		IDashCapability cap = entity.getCapability(DashCapabilityImpl.DASH).orElse(new DashCapabilityImpl(entity));
-		return cap.getDashTick();
+		return entity instanceof Player player ? UnleashedCapabilities.get(player).getDashTick() : 0;
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static Iterable<Entity> getAllEntities(Level level)
 	{
-		try 
-		{
-			LevelEntityGetter<Entity> entities = (LevelEntityGetter<Entity>) GET_ENTITY.invoke(level);
-			return entities.getAll();
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		return null;
+		return level.getEntities().getAll();
 	}
 	
 	public static Vec2 lookAt(Vec3 startPos, Vec3 pos)
@@ -277,14 +261,6 @@ public class UnleashedUtil
     	return teleportedEntity;
     }
 	
-	public static void getClientLevel(Consumer<Level> consumer)
-	{
-		LogicalSidedProvider.CLIENTWORLD.get(LogicalSide.CLIENT).filter(ClientLevel.class::isInstance).ifPresent(level -> 
-		{
-			consumer.accept(level);
-		});
-	}
-	
 	public static Vec3 getVelocityTowards(Vec3 from, Vec3 to, float speed)
 	{
 		Vec3 motion = to.subtract(from).normalize();
@@ -320,17 +296,18 @@ public class UnleashedUtil
 		return new Vec3(vec3.x + d0, vec3.y + d1, vec3.z + d2);
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static <T extends Entity> T getEntityByUUID(Level level, UUID uuid)
 	{
-		try 
+		if (level instanceof ServerLevel serverLevel)
 		{
-			LevelEntityGetter<Entity> entities = (LevelEntityGetter<Entity>) GET_ENTITY.invoke(level);
-			return (T) entities.get(uuid);
+			return (T) serverLevel.getEntity(uuid);
 		}
-		catch (Exception e) 
+		for (Entity entity : level.getEntities().getAll())
 		{
-			e.printStackTrace();
+			if (entity.getUUID().equals(uuid))
+			{
+				return (T) entity;
+			}
 		}
 		return null;
 	}

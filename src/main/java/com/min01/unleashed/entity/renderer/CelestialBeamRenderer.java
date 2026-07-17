@@ -143,6 +143,6 @@ public class CelestialBeamRenderer extends EntityRenderer<CelestialBeamEntity>
 	@Override
 	public ResourceLocation getTextureLocation(CelestialBeamEntity pEntity)
 	{
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/celestial_beam.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/celestial_beam.png");
 	}
 }

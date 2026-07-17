@@ -1,16 +1,26 @@
 package com.min01.unleashed.particle;
 
 import com.min01.unleashed.BossesUnleashed;
+import com.min01.unleashed.registry.RegistryEntry;
 
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 
-public class UnleashedParticles 
+public final class UnleashedParticles
 {
-	public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, BossesUnleashed.MODID);
-	
-	public static final RegistryObject<SimpleParticleType> CELESTIAL_EXPLOSION = PARTICLES.register("celestial_explosion", () -> new SimpleParticleType(false));
+    public static final RegistryEntry<SimpleParticleType> CELESTIAL_EXPLOSION = register("celestial_explosion", FabricParticleTypes.simple(false));
+
+    private UnleashedParticles() {}
+
+    public static void init() {}
+
+    private static <T extends ParticleType<?>> RegistryEntry<T> register(String name, T type)
+    {
+        ResourceLocation id = new ResourceLocation(BossesUnleashed.MODID, name);
+        return new RegistryEntry<>(Registry.register(BuiltInRegistries.PARTICLE_TYPE, id, type));
+    }
 }

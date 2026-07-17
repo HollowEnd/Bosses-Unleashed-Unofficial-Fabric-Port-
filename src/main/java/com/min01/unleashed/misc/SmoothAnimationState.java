@@ -9,8 +9,6 @@ import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class SmoothAnimationState extends AnimationState
 {
@@ -46,25 +44,21 @@ public class SmoothAnimationState extends AnimationState
 	    this.animateWhen(updateWhen, tickCount);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public float factor()
 	{
-		return Mth.lerp(UnleashedClientUtil.MC.getPartialTick(), this.factorOld, this.factor);
+		return Mth.lerp(UnleashedClientUtil.MC.getFrameTime(), this.factorOld, this.factor);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public void animate(HierarchicalModel<?> model, AnimationDefinition definition, float ageInTicks) 
 	{
 		this.animate(model, definition, ageInTicks, this.factor(), 1.0F);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public void animateWithSpeed(HierarchicalModel<?> model, AnimationDefinition definition, float ageInTicks, float speed) 
 	{
 		this.animate(model, definition, ageInTicks, this.factor(), speed);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public void animateIdle(HierarchicalModel<?> model, AnimationDefinition definition, float ageInTicks, float limbSwingAmount, float animationScaleFactor, SmoothAnimationState... states) 
 	{
 		float totalFactor = 1.0F;
@@ -79,7 +73,6 @@ public class SmoothAnimationState extends AnimationState
 		this.animate(model, definition, ageInTicks, this.factor() * (1.0F - limb), 1.0F);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public static void animateWalk(HierarchicalModel<?> model, AnimationDefinition definition, float limbSwing, float limbSwingAmount, float maxAnimationSpeed, float animationScaleFactor, SmoothAnimationState... states)
 	{
 		float totalFactor = 1.0F;
@@ -91,7 +84,6 @@ public class SmoothAnimationState extends AnimationState
 		animateWalk(model, definition, limbSwing, limbSwingAmount, maxAnimationSpeed, animationScaleFactor, totalFactor);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public void animateWalkWithFactor(HierarchicalModel<?> model, AnimationDefinition definition, float limbSwing, float limbSwingAmount, float maxAnimationSpeed, float animationScaleFactor, SmoothAnimationState... states)
 	{
 		float totalFactor = this.factor();
@@ -103,7 +95,6 @@ public class SmoothAnimationState extends AnimationState
 		animateWalk(model, definition, limbSwing, limbSwingAmount, maxAnimationSpeed, animationScaleFactor, totalFactor);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public static void animateWalk(HierarchicalModel<?> model, AnimationDefinition definition, float limbSwing, float limbSwingAmount, float maxAnimationSpeed, float animationScaleFactor, float factor)
 	{
 		long i = (long)(limbSwing * 50.0F * maxAnimationSpeed);
@@ -111,7 +102,6 @@ public class SmoothAnimationState extends AnimationState
 		KeyframeAnimations.animate(model, definition, i, f, ANIMATION_VECTOR_CACHE);
 	}
 	
-	@OnlyIn(Dist.CLIENT)
 	public void animate(HierarchicalModel<?> model, AnimationDefinition definition, float ageInTicks, float factor, float speed) 
 	{
 		this.updateTime(ageInTicks, speed);

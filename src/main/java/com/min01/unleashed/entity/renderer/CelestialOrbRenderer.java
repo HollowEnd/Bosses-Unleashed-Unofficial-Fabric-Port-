@@ -54,6 +54,6 @@ public class CelestialOrbRenderer extends EntityRenderer<CelestialOrbEntity>
 	@Override
 	public ResourceLocation getTextureLocation(CelestialOrbEntity pEntity) 
 	{
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/celestial_orb.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/celestial_orb.png");
 	}
 }

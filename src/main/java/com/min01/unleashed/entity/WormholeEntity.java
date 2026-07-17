@@ -1,6 +1,9 @@
 package com.min01.unleashed.entity;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import com.min01.unleashed.util.UnleashedUtil;
 import com.min01.unleashed.world.UnleashedSavedData;
@@ -10,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,11 +22,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
 
 public class WormholeEntity extends Entity implements IShaderEffect
 {
 	public static final EntityDataAccessor<Boolean> CAN_DISAPPEAR = SynchedEntityData.defineId(WormholeEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final Map<UUID, Long> TELEPORT_COOLDOWNS = new HashMap<>();
+	private static final int TELEPORT_COOLDOWN_TICKS = 240;
 	
 	public int disapperTick;
 	
@@ -66,12 +71,20 @@ public class WormholeEntity extends Entity implements IShaderEffect
 		}
 		if(!this.level.isClientSide)
 		{
-			List<Player> players = this.level.getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(1.5F));
+			long gameTime = this.getServer().overworld().getGameTime();
+			TELEPORT_COOLDOWNS.entrySet().removeIf(entry -> entry.getValue() <= gameTime);
+			List<Player> players = this.level.getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(1.5F), player -> !this.isTeleportingOnCooldown(player, gameTime));
 			List<Player> players1 = this.level.getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(5.0F));
 			players.forEach(t ->
 			{
 				if(t instanceof ServerPlayer serverPlayer)
 				{
+					// The destination can be the same block as the still-active entry wormhole.
+					// Keep a cross-dimension cooldown longer than that wormhole's disappearance
+					// timer; ServerPlayer teleportation does not reliably retain vanilla portal
+					// cooldown state across this custom dimension transfer.
+					TELEPORT_COOLDOWNS.put(serverPlayer.getUUID(), gameTime + TELEPORT_COOLDOWN_TICKS);
+					serverPlayer.setPortalCooldown();
 					UnleashedSavedData data = UnleashedSavedData.get(this.getServer().getLevel(Level.OVERWORLD));
 					if(this.level.dimension() == UnleashedWorlds.CELESTIAL_FIELD)
 					{
@@ -103,6 +116,11 @@ public class WormholeEntity extends Entity implements IShaderEffect
 			});
 		}
 	}
+
+	private boolean isTeleportingOnCooldown(Player player, long gameTime)
+	{
+		return player.isOnPortalCooldown() || TELEPORT_COOLDOWNS.getOrDefault(player.getUUID(), 0L) > gameTime;
+	}
 	
 	@Override
 	public String getEffetName() 
@@ -119,7 +137,7 @@ public class WormholeEntity extends Entity implements IShaderEffect
 	@Override
 	public Packet<ClientGamePacketListener> getAddEntityPacket()
 	{
-		return NetworkHooks.getEntitySpawningPacket(this);
+		return new ClientboundAddEntityPacket(this);
 	}
 	
 	public void setDisappear(boolean value)

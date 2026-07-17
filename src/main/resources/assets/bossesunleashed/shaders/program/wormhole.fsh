@@ -6,7 +6,7 @@ uniform sampler2D DepthSampler;
 uniform mat4 ProjectionMatrix;
 uniform mat4 ViewMatrix;
 
-uniform ivec4 iResolution;
+uniform ivec2 iResolution;
 uniform vec2 OutSize;
 uniform float iTime;
 

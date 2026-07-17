@@ -44,11 +44,12 @@ public class UnleashedClientUtil
 		Minecraft minecraft = UnleashedClientUtil.MC;
 
 		ExtendedPostChain shaderChain = UnleashedShaders.getBlackhole();
+		if(shaderChain == null) return;
 		EffectInstance shader = shaderChain.getMainShader();
 
 		if(shader != null)
 		{
-			shader.setSampler("ImageSampler", () -> minecraft.getTextureManager().getTexture(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/misc/blue_noise.png")).getId());
+			shader.setSampler("ImageSampler", () -> minecraft.getTextureManager().getTexture(new ResourceLocation(BossesUnleashed.MODID, "textures/misc/blue_noise.png")).getId());
 			shader.safeGetUniform("iResolution").set(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight());
 			shader.safeGetUniform("InverseTransformMatrix").set(getInverseTransformMatrix(INVERSE_MAT, mtx.last().pose()));
 			shader.safeGetUniform("iTime").set(tickCount / 20.0F);
@@ -62,6 +63,7 @@ public class UnleashedClientUtil
 		Minecraft minecraft = UnleashedClientUtil.MC;
 
 		ExtendedPostChain shaderChain = UnleashedShaders.getWormhole();
+		if(shaderChain == null) return;
 		EffectInstance shader = shaderChain.getMainShader();
 
 		if(shader != null)
@@ -81,6 +83,7 @@ public class UnleashedClientUtil
 		Minecraft minecraft = UnleashedClientUtil.MC;
 
 		ExtendedPostChain shaderChain = UnleashedShaders.getStarfield();
+		if(shaderChain == null) return;
 		EffectInstance shader = shaderChain.getMainShader();
 
 		if(shader != null)
@@ -98,6 +101,7 @@ public class UnleashedClientUtil
 		Minecraft minecraft = UnleashedClientUtil.MC;
 
 		ExtendedPostChain shaderChain = UnleashedShaders.getGalaxy();
+		if(shaderChain == null) return;
 		EffectInstance shader = shaderChain.getMainShader();
 
 		if(shader != null)
@@ -117,6 +121,7 @@ public class UnleashedClientUtil
 		Minecraft minecraft = UnleashedClientUtil.MC;
 
 		ExtendedPostChain shaderChain = UnleashedShaders.getShockwave();
+		if(shaderChain == null) return;
 		EffectInstance shader = shaderChain.getMainShader();
 
 		if(shader != null)
@@ -136,7 +141,7 @@ public class UnleashedClientUtil
     public static Vec3 getWorldPosition(Entity entity, ModelPart root, Vec3 rotation, String... modelPartName)
     {
         PoseStack poseStack = new PoseStack();
-        float partialTick = MC.getPartialTick();
+        float partialTick = MC.getFrameTime();
         double x = Mth.lerp((double)partialTick, entity.xOld, entity.getX());
         double y = Mth.lerp((double)partialTick, entity.yOld, entity.getY());
         double z = Mth.lerp((double)partialTick, entity.zOld, entity.getZ());
@@ -197,7 +202,7 @@ public class UnleashedClientUtil
     	Vec3 cameraPos = camera.getPosition();
         int samples = 0;
         Vec3 drawFrom = entityIn.getTrailPosition(0, partialTicks);
-        VertexConsumer vertexconsumer = bufferIn.getBuffer(UnleashedRenderType.eyesFix(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/misc/trail.png")));
+        VertexConsumer vertexconsumer = bufferIn.getBuffer(UnleashedRenderType.eyesFix(new ResourceLocation(BossesUnleashed.MODID, "textures/misc/trail.png")));
         while(samples < sampleSize)
         {
             Vec3 sample = entityIn.getTrailPosition(samples, partialTicks);

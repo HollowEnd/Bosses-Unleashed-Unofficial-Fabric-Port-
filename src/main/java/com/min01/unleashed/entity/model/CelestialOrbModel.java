@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class CelestialOrbModel extends EntityModel<CelestialOrbEntity>
 {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "celestial_orb"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(BossesUnleashed.MODID, "celestial_orb"), "main");
 	private final ModelPart orb;
 
 	public CelestialOrbModel(ModelPart root) 

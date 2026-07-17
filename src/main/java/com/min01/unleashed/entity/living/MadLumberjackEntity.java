@@ -2,6 +2,7 @@ package com.min01.unleashed.entity.living;
 
 import javax.annotation.Nullable;
 
+import com.min01.unleashed.config.UnleashedConfig;
 import com.min01.unleashed.entity.AbstractAnimatableMonster;
 import com.min01.unleashed.entity.ai.goal.BruteBiteGoal;
 import com.min01.unleashed.entity.ai.goal.BruteGrabGoal;
@@ -40,9 +41,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
 
 public class MadLumberjackEntity extends AbstractAnimatableMonster
 {
@@ -85,8 +86,8 @@ public class MadLumberjackEntity extends AbstractAnimatableMonster
     public static AttributeSupplier.Builder createAttributes()
     {
         return Monster.createMonsterAttributes()
-        		.add(Attributes.MAX_HEALTH, 500.0F)
-        		.add(Attributes.ATTACK_DAMAGE, 10.0F)
+				.add(Attributes.MAX_HEALTH, UnleashedConfig.madLumberjackHealth.get())
+				.add(Attributes.ATTACK_DAMAGE, UnleashedConfig.madLumberjackDamage.get())
         		.add(Attributes.FOLLOW_RANGE, 150.0F)
         		.add(Attributes.ARMOR, 10.0F)
         		.add(Attributes.ARMOR_TOUGHNESS, 10.0F)
@@ -168,7 +169,7 @@ public class MadLumberjackEntity extends AbstractAnimatableMonster
     		int tick = this.isAnimationPlaying(8) ? 1 : 5;
     		if(this.tickCount % tick == 0)
     		{
-    			if(ForgeEventFactory.getMobGriefingEvent(this.level, this)) 
+				if(this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
     			{
                     boolean flag = false;
                     for(int x = (int) -this.getBbWidth(); x <= this.getBbWidth(); ++x)
@@ -179,7 +180,7 @@ public class MadLumberjackEntity extends AbstractAnimatableMonster
                     		{
                     			BlockPos pos = this.blockPosition().offset(x, y, z);
                     			BlockState state = this.level.getBlockState(pos);
-                    			if(!state.liquid() && !state.is(BlockTags.DRAGON_IMMUNE) && !state.is(BlockTags.FIRE) && state.canEntityDestroy(this.level, pos, this) && ForgeEventFactory.onEntityDestroyBlock(this, pos, state)) 
+							if(!state.liquid() && !state.is(BlockTags.DRAGON_IMMUNE) && !state.is(BlockTags.FIRE) && state.getDestroySpeed(this.level, pos) >= 0.0F)
                     			{
                     				flag = this.level.destroyBlock(pos, true, this) || flag;
                     			}

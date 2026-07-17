@@ -1,21 +1,34 @@
 package com.min01.unleashed.world;
 
 import com.min01.unleashed.BossesUnleashed;
+import com.min01.unleashed.registry.RegistryEntry;
 import com.min01.unleashed.world.structure.LumberjackHutStructure;
 import com.min01.unleashed.world.structure.LumberjackHutStructurePiece;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
 
-public class UnleashedStructures
+public final class UnleashedStructures
 {
-    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, BossesUnleashed.MODID);
-    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECE_TYPES = DeferredRegister.create(Registries.STRUCTURE_PIECE, BossesUnleashed.MODID);
+    public static final RegistryEntry<StructureType<LumberjackHutStructure>> LUMBERJACK_HUT = registerStructure("lumberjack_hut", () -> LumberjackHutStructure.CODEC);
+    public static final RegistryEntry<StructurePieceType.StructureTemplateType> LUMBERJACK_HUT_PIECE = registerPiece("lumberjack_hut_piece", LumberjackHutStructurePiece::new);
 
-    public static final RegistryObject<StructureType<LumberjackHutStructure>> LUMBERJACK_HUT = STRUCTURE_TYPES.register("lumberjack_hut", () -> () -> LumberjackHutStructure.CODEC);
+    private UnleashedStructures() {}
 
-    public static final RegistryObject<StructurePieceType.StructureTemplateType> LUMBERJACK_HUT_PIECE = STRUCTURE_PIECE_TYPES.register("lumberjack_hut_piece", () -> LumberjackHutStructurePiece::new);
+    public static void init() {}
+
+    private static <T extends net.minecraft.world.level.levelgen.structure.Structure> RegistryEntry<StructureType<T>> registerStructure(String name, StructureType<T> type)
+    {
+        ResourceLocation id = new ResourceLocation(BossesUnleashed.MODID, name);
+        return new RegistryEntry<>(Registry.register(BuiltInRegistries.STRUCTURE_TYPE, id, type));
+    }
+
+    private static RegistryEntry<StructurePieceType.StructureTemplateType> registerPiece(String name, StructurePieceType.StructureTemplateType type)
+    {
+        ResourceLocation id = new ResourceLocation(BossesUnleashed.MODID, name);
+        return new RegistryEntry<>(Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id, type));
+    }
 }

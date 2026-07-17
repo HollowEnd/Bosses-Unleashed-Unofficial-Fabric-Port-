@@ -4,7 +4,7 @@
 	],
 	"passes": [
 		{
-			"name": "bossesunleashed:starfield",
+			"name": "bossesunleashed_starfield",
 			"intarget": "minecraft:main",
 			"outtarget": "swap",
 			"auxtargets": [

@@ -40,6 +40,6 @@ public class BearTrapRenderer extends EntityRenderer<BearTrapEntity>
 	@Override
 	public ResourceLocation getTextureLocation(BearTrapEntity pEntity) 
 	{
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/bear_trap.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/bear_trap.png");
 	}
 }

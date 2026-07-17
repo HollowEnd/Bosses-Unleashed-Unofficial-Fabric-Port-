@@ -4,7 +4,7 @@
 	],
 	"passes": [
 		{
-			"name": "bossesunleashed:blackhole",
+			"name": "bossesunleashed_blackhole",
 			"intarget": "minecraft:main",
 			"outtarget": "swap",
 			"auxtargets": [

@@ -1,48 +1,137 @@
 package com.min01.unleashed.network;
 
+import java.util.Collection;
+
 import com.min01.unleashed.BossesUnleashed;
+import com.min01.unleashed.entity.IAnimatable;
+import com.min01.unleashed.util.UnleashedUtil;
 
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
-public class UnleashedNetwork 
+public final class UnleashedNetwork
 {
-	private static final String PROTOCOL_VERSION = "1";
-	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, BossesUnleashed.MODID),
-			() -> PROTOCOL_VERSION,
-			PROTOCOL_VERSION::equals,
-			PROTOCOL_VERSION::equals
-	);
-	
-	public static int ID = 0;
-	public static void registerMessages()
-	{
-		CHANNEL.registerMessage(ID++, UpdatePosArrayPacket.class, UpdatePosArrayPacket::write, UpdatePosArrayPacket::read, UpdatePosArrayPacket::handle);
-		CHANNEL.registerMessage(ID++, AddShaderEffectPacket.class, AddShaderEffectPacket::write, AddShaderEffectPacket::read, AddShaderEffectPacket::handle);
-		CHANNEL.registerMessage(ID++, UpdateBossBarPacket.class, UpdateBossBarPacket::write, UpdateBossBarPacket::read, UpdateBossBarPacket::handle);
-		CHANNEL.registerMessage(ID++, UpdateDashCapabilityPacket.class, UpdateDashCapabilityPacket::write, UpdateDashCapabilityPacket::read, UpdateDashCapabilityPacket::handle);
-		CHANNEL.registerMessage(ID++, UpdateStarfieldPacket.class, UpdateStarfieldPacket::write, UpdateStarfieldPacket::read, UpdateStarfieldPacket::handle);
-	}
-	
-    public static <MSG> void sendToServer(MSG message) 
+    public static final ResourceLocation UPDATE_POS_ARRAY = id("update_pos_array");
+    public static final ResourceLocation ADD_SHADER_EFFECT = id("add_shader_effect");
+    public static final ResourceLocation UPDATE_BOSS_BAR = id("update_boss_bar");
+    public static final ResourceLocation UPDATE_DASH = id("update_dash");
+    public static final ResourceLocation UPDATE_STARFIELD = id("update_starfield");
+
+    private static MinecraftServer server;
+
+    private UnleashedNetwork() {}
+
+    public static void setServer(MinecraftServer value)
     {
-    	CHANNEL.sendToServer(message);
+        server = value;
     }
-    
-    public static <MSG> void sendNonLocal(MSG msg, ServerPlayer player) 
+
+    public static void registerServerReceivers()
     {
-        CHANNEL.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+        ServerPlayNetworking.registerGlobalReceiver(UPDATE_POS_ARRAY, (minecraftServer, player, handler, buf, responseSender) -> {
+            UpdatePosArrayPacket packet = UpdatePosArrayPacket.read(buf);
+            minecraftServer.execute(() -> applyClientPositionUpdate(player, packet));
+        });
     }
-    
-    public static <MSG> void sendToAll(MSG message)
+
+    private static void applyClientPositionUpdate(ServerPlayer player, UpdatePosArrayPacket packet)
     {
-    	for(ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) 
-    	{
-    		CHANNEL.sendTo(message, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
-    	}
+        if (packet.array() < 0 || packet.array() >= 3 || !isFinite(packet.pos()))
+        {
+            return;
+        }
+        Entity entity = UnleashedUtil.getEntityByUUID(player.level, packet.entityUUID());
+        if (entity instanceof IAnimatable animatable && player.distanceToSqr(entity) <= 128.0D * 128.0D
+            && packet.pos().distanceToSqr(entity.position()) <= 32.0D * 32.0D)
+        {
+            animatable.getPosArray()[packet.array()] = packet.pos();
+        }
+    }
+
+    private static boolean isFinite(Vec3 pos)
+    {
+        return Double.isFinite(pos.x) && Double.isFinite(pos.y) && Double.isFinite(pos.z);
+    }
+
+    public static void sendToServer(Object message)
+    {
+        FriendlyByteBuf buf = encode(message);
+        ServerboundSender.send(idFor(message), buf);
+    }
+
+    public static void sendNonLocal(Object message, ServerPlayer player)
+    {
+        ServerPlayNetworking.send(player, idFor(message), encode(message));
+    }
+
+    public static void sendToAll(Object message)
+    {
+        if (server == null)
+        {
+            return;
+        }
+        send(message, PlayerLookup.all(server));
+    }
+
+    public static void sendTrackingAndSelf(Entity entity, Object message)
+    {
+        Collection<ServerPlayer> players = new java.util.LinkedHashSet<>(PlayerLookup.tracking(entity));
+        if (entity instanceof ServerPlayer player)
+        {
+            players.add(player);
+        }
+        send(message, players);
+    }
+
+    private static void send(Object message, Iterable<ServerPlayer> players)
+    {
+        ResourceLocation id = idFor(message);
+        for (ServerPlayer player : players)
+        {
+            ServerPlayNetworking.send(player, id, encode(message));
+        }
+    }
+
+    private static ResourceLocation idFor(Object message)
+    {
+        if (message instanceof UpdatePosArrayPacket) return UPDATE_POS_ARRAY;
+        if (message instanceof AddShaderEffectPacket) return ADD_SHADER_EFFECT;
+        if (message instanceof UpdateBossBarPacket) return UPDATE_BOSS_BAR;
+        if (message instanceof UpdateDashCapabilityPacket) return UPDATE_DASH;
+        if (message instanceof UpdateStarfieldPacket) return UPDATE_STARFIELD;
+        throw new IllegalArgumentException("Unknown Bosses Unleashed packet: " + message.getClass().getName());
+    }
+
+    private static FriendlyByteBuf encode(Object message)
+    {
+        FriendlyByteBuf buf = PacketByteBufs.create();
+        if (message instanceof UpdatePosArrayPacket packet) packet.write(buf);
+        else if (message instanceof AddShaderEffectPacket packet) packet.write(buf);
+        else if (message instanceof UpdateBossBarPacket packet) packet.write(buf);
+        else if (message instanceof UpdateDashCapabilityPacket packet) packet.write(buf);
+        else if (message instanceof UpdateStarfieldPacket packet) packet.write(buf);
+        else throw new IllegalArgumentException("Unknown Bosses Unleashed packet: " + message.getClass().getName());
+        return buf;
+    }
+
+    private static ResourceLocation id(String path)
+    {
+        return new ResourceLocation(BossesUnleashed.MODID, path);
+    }
+
+    /** Isolates the client networking class from dedicated-server class loading. */
+    private static final class ServerboundSender
+    {
+        private static void send(ResourceLocation id, FriendlyByteBuf buf)
+        {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(id, buf);
+        }
     }
 }

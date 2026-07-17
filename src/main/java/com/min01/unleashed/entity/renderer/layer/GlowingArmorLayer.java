@@ -32,8 +32,8 @@ public abstract class GlowingArmorLayer<T extends LivingEntity, M extends Humano
 		super(renderer, innerModel, outerModel, UnleashedClientUtil.MC.getModelManager());
 		this.innerModel = innerModel;
 		this.outerModel = outerModel;
-		this.armorLocation = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, armorLocation);
-		this.layerLocation = ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, layerLocation);
+		this.armorLocation = new ResourceLocation(BossesUnleashed.MODID, armorLocation);
+		this.layerLocation = new ResourceLocation(BossesUnleashed.MODID, layerLocation);
 	}
 	
 	@Override
@@ -54,7 +54,7 @@ public abstract class GlowingArmorLayer<T extends LivingEntity, M extends Humano
 		{
 			this.getParentModel().copyPropertiesTo(pModel);
 			this.setPartVisibility(pModel, pSlot);
-			Model model = this.getArmorModelHook(pLivingEntity, stack, pSlot,  pModel);
+			Model model = pModel;
 			this.renderModel(poseStack, pBuffer, pPackedLight, model, 1.0F, 1.0F, 1.0F, this.armorLocation, this.layerLocation);
 	        if(stack.hasFoil()) 
 	        {

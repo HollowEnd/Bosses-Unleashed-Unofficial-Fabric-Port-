@@ -6,11 +6,12 @@ import java.util.List;
 
 import com.min01.unleashed.BossesUnleashed;
 
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
-public class UnleashedShaders implements ResourceManagerReloadListener 
+public class UnleashedShaders implements SimpleSynchronousResourceReloadListener
 {
 	protected static final List<ExtendedPostChain> SHADERS = new ArrayList<>();
 	
@@ -19,6 +20,12 @@ public class UnleashedShaders implements ResourceManagerReloadListener
 	protected static ExtendedPostChain STARFIELD;
 	protected static ExtendedPostChain WORMHOLE;
 	protected static ExtendedPostChain BLACKHOLE;
+
+	@Override
+	public ResourceLocation getFabricId()
+	{
+		return new ResourceLocation(BossesUnleashed.MODID, "shaders");
+	}
 
 	@Override
 	public void onResourceManagerReload(ResourceManager manager)
@@ -47,6 +54,11 @@ public class UnleashedShaders implements ResourceManagerReloadListener
 	{
 		SHADERS.forEach(PostChain::close);
 		SHADERS.clear();
+		SHOCKWAVE = null;
+		GALAXY = null;
+		STARFIELD = null;
+		WORMHOLE = null;
+		BLACKHOLE = null;
 	}
 
 	public static ExtendedPostChain add(ExtendedPostChain shader)

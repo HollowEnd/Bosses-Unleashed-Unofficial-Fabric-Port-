@@ -1,0 +1,47 @@
+Bosses Unleashed - Unofficial Fabric Port
+=========================================
+
+Original project
+----------------
+
+Original mod code and gameplay:
+  Copyright (C) min01
+  https://github.com/min2222/Bosses-Unleashed
+
+Original artwork:
+  SupremeKingOfCats
+
+Original CurseForge project owner:
+  hite1207
+  https://www.curseforge.com/minecraft/mc-mods/bosses-unleashed
+
+Japanese translation:
+  saga5368965-dev
+
+Fabric port
+-----------
+
+Port-specific changes:
+  Copyright (C) 2026 HollowEnd and Unofficial Fabric port contributors
+
+Fabric port maintainer and complete corresponding source:
+  HollowEnd
+  https://github.com/HollowEnd/Bosses-Unleashed-Unofficial-Fabric-Port-
+
+This is an unofficial Fabric port for Minecraft 1.20.1. It is not maintained,
+approved, or endorsed by the original Bosses Unleashed team. The port is a
+modified version and was first published in 2026.
+
+The original work and the port-specific changes are distributed under the GNU
+General Public License version 3 only (GPL-3.0-only). The complete license is
+included with this distribution in LICENSE_bossesunleashed. Anyone conveying a
+compiled build must preserve applicable notices, identify their modifications,
+and provide equivalent access to the complete corresponding source code under
+GPLv3.
+
+The original authorship and package/mod identifiers have been retained for
+accurate attribution and world/registry compatibility. Additional upstream and
+third-party acknowledgements are recorded in THIRD_PARTY_NOTICES.md.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR
+MICROSOFT.

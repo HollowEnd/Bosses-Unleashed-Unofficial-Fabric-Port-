@@ -90,7 +90,21 @@ public class CelestialJellyfishDashGoal extends AbstractCelestialJellyfishGoal
 		this.mob.setShowWarning(false);
 		if(this.dashCount < 5)
 		{
-			this.mob.addDeltaMovement(UnleashedUtil.getVelocityTowards(this.mob.position(), this.mob.getLastLookPos(), 6.0F));
+			Vec3 direction = this.mob.getLastLookPos().subtract(this.mob.position());
+			if(direction.lengthSqr() < 1.0E-6D && this.mob.getTarget() != null)
+			{
+				direction = this.mob.getTarget().getBoundingBox().getCenter().subtract(this.mob.position());
+			}
+			if(direction.lengthSqr() < 1.0E-6D)
+			{
+				direction = this.mob.getLookAngle();
+			}
+			this.mob.setDeltaMovement(direction.normalize().scale(6.0D));
+			// The committed dash is an attack trajectory, not pathfinding. Allow it to
+			// pass through terrain instead of vanilla collision resolution converting
+			// the blocked horizontal motion into the upward slide seen in game.
+			this.mob.noPhysics = true;
+			this.mob.hurtMarked = true;
 			this.mob.playSound(UnleashedSounds.CELESTIAL_JELLYFISH_DASH.get(), 1.5F, 1.0F);
 			this.mob.setShowAfterImage(true);
 			this.isDash = true;
@@ -107,6 +121,7 @@ public class CelestialJellyfishDashGoal extends AbstractCelestialJellyfishGoal
 	@Override
 	public void onTeleport()
 	{
+		this.mob.noPhysics = false;
 		if(this.dashCount >= 5)
 		{
 			if(this.mob.isClone())
@@ -132,7 +147,16 @@ public class CelestialJellyfishDashGoal extends AbstractCelestialJellyfishGoal
 	@Override
 	public void onTeleportEnd()
 	{
-		this.mob.setLastLookPos(UnleashedUtil.getLookPos(new Vec2(this.mob.getXRot(), this.mob.getYHeadRot()), this.mob.position(), 0, 0, 300));
+		Vec3 direction = this.mob.getTarget() == null
+				? this.mob.getLookAngle()
+				: this.mob.getTarget().getBoundingBox().getCenter().subtract(this.mob.position());
+		if(direction.lengthSqr() < 1.0E-6D)
+		{
+			direction = this.mob.getLookAngle();
+		}
+		// Lock the warning and the following dash to the same world-space course.
+		// This avoids a rotation-conversion edge case that could produce a zero dash.
+		this.mob.setLastLookPos(this.mob.position().add(direction.normalize().scale(300.0D)));
 		if(this.mob.isClone() || this.mob.goal == this.getClass())
 		{
 			this.skillWarmupDelay = this.adjustedTickDelay(12);
@@ -151,6 +175,7 @@ public class CelestialJellyfishDashGoal extends AbstractCelestialJellyfishGoal
 		this.mob.setInvincible(false);
 		this.mob.setShowAfterImage(false);
 		this.mob.setShowWarning(false);
+		this.mob.noPhysics = false;
 		this.mob.runningGoal = null;
 		this.canContinueToUse = true;
 		this.isDash = false;

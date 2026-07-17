@@ -1,18 +1,12 @@
 package com.min01.unleashed.item;
 
 import java.util.List;
-import java.util.function.Consumer;
-
-import org.jetbrains.annotations.Nullable;
-
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import com.min01.unleashed.misc.UnleashedArmPoses;
 import com.min01.unleashed.sound.UnleashedSounds;
 import com.min01.unleashed.util.UnleashedUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -33,9 +27,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
 
 public class CelestialJellyfishUmbrellaItem extends SwordItem
 {
@@ -114,46 +105,15 @@ public class CelestialJellyfishUmbrellaItem extends SwordItem
 	}
 	
 	@Override
-	public void onStopUsing(ItemStack stack, LivingEntity entity, int count) 
-	{
-		
-	}
-	
-	@Override
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) 
-	{
-		consumer.accept(new IClientItemExtensions() 
-		{
-			@Override
-			public @Nullable ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) 
-			{
-				return UnleashedArmPoses.CELESTIAL_UMBRELLA;
-			}
-		});
-	}
-	
-	@Override
 	public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot pEquipmentSlot)
 	{
 		return pEquipmentSlot == EquipmentSlot.MAINHAND ? this.attributeModifiers : super.getDefaultAttributeModifiers(pEquipmentSlot);
 	}
 	
 	@Override
-	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) 
-	{
-		return super.canPerformAction(stack, toolAction) && toolAction != ToolActions.SWORD_SWEEP;
-	}
-	
-	@Override
 	public int getUseDuration(ItemStack pStack)
 	{
 		return 60;
-	}
-	
-	@Override
-	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) 
-	{
-		return newStack.getItem() != this;
 	}
 	
     public static boolean isUnfolded(ItemStack stack)

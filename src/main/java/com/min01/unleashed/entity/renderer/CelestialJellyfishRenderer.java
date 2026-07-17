@@ -25,7 +25,7 @@ public class CelestialJellyfishRenderer extends MobRenderer<CelestialJellyfishEn
 	public CelestialJellyfishRenderer(Context pContext)
 	{
 		super(pContext, new CelestialJellyfishModel(pContext.bakeLayer(CelestialJellyfishModel.LAYER_LOCATION)), 0.0F);
-		this.addLayer(new CelestialJellyfishLayer(this, this.model, ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/celestial_jellyfish.png")));
+		this.addLayer(new CelestialJellyfishLayer(this, this.model, new ResourceLocation(BossesUnleashed.MODID, "textures/entity/celestial_jellyfish.png")));
 		this.renderer = new JellyfishRenderer(pContext);
 	}
 	
@@ -52,7 +52,7 @@ public class CelestialJellyfishRenderer extends MobRenderer<CelestialJellyfishEn
                 pPoseStack.mulPose(Axis.ZP.rotationDegrees(Mth.rotLerp(pPartialTicks, pEntity.yHeadRotO, pEntity.getYHeadRot())));
                 pPoseStack.scale(1, scale * 2.0F, 1);
                 pPoseStack.translate(0, scale, 0);
-                UnleashedClientUtil.drawQuad(pPoseStack, pBuffer.getBuffer(RenderType.entityTranslucent(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/misc/white.png"))), scale, pPackedLight, new Vec3(1.0F, 0.0F, 0.0F), 0.5F);
+                UnleashedClientUtil.drawQuad(pPoseStack, pBuffer.getBuffer(RenderType.entityTranslucent(new ResourceLocation(BossesUnleashed.MODID, "textures/misc/white.png"))), scale, pPackedLight, new Vec3(1.0F, 0.0F, 0.0F), 0.5F);
                 pPoseStack.popPose();
 			}
 		}
@@ -77,6 +77,6 @@ public class CelestialJellyfishRenderer extends MobRenderer<CelestialJellyfishEn
 	@Override
 	public ResourceLocation getTextureLocation(CelestialJellyfishEntity pEntity)
 	{
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/celestial_jellyfish.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/celestial_jellyfish.png");
 	}
 }

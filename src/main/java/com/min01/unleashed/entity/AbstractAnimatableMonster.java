@@ -47,7 +47,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
 
 public abstract class AbstractAnimatableMonster extends Monster implements IAnimatable
 {
@@ -294,7 +293,7 @@ public abstract class AbstractAnimatableMonster extends Monster implements IAnim
     	{
         	if(this.isEffectiveAi() && this.isInWater() && this.isSwim())
         	{
-        		this.moveRelative((float) (this.getSpeed() * this.getAttributeValue(ForgeMod.SWIM_SPEED.get())), pTravelVector);
+				this.moveRelative(this.getSpeed(), pTravelVector);
         		this.move(MoverType.SELF, this.getDeltaMovement());
         		this.setDeltaMovement(this.getDeltaMovement().scale(0.9F));
         	}
@@ -327,13 +326,13 @@ public abstract class AbstractAnimatableMonster extends Monster implements IAnim
     					float f = 0.91F;
     					if(this.onGround())
     					{
-    						f = this.level.getBlockState(ground).getFriction(this.level, ground, this) * 0.91F;
+						f = this.level.getBlockState(ground).getBlock().getFriction() * 0.91F;
     					}
     					float f1 = 0.16277137F / (f * f * f);
     					f = 0.91F;
     					if(this.onGround())
     					{
-    						f = this.level.getBlockState(ground).getFriction(this.level, ground, this) * 0.91F;
+						f = this.level.getBlockState(ground).getBlock().getFriction() * 0.91F;
     					}
     					float flySpeed = (float) (this.getAttributes().hasAttribute(Attributes.FLYING_SPEED) ? this.getAttributeValue(Attributes.FLYING_SPEED) : 1.0F);
     					this.moveRelative(this.onGround() ? 0.1F * f1 : this.getSpeed() * flySpeed, pTravelVector);

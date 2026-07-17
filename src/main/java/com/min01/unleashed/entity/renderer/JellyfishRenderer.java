@@ -18,7 +18,7 @@ public class JellyfishRenderer extends MobRenderer<CelestialJellyfishEntity, Jel
 	public JellyfishRenderer(Context pContext) 
 	{
 		super(pContext, new JellyfishModel(pContext.bakeLayer(JellyfishModel.LAYER_LOCATION)), 0.0F);
-		this.addLayer(new JellyfishLayer(this, this.model, ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/jellyfish.png")));
+		this.addLayer(new JellyfishLayer(this, this.model, new ResourceLocation(BossesUnleashed.MODID, "textures/entity/jellyfish.png")));
 	}
 	
 	@Override
@@ -49,6 +49,6 @@ public class JellyfishRenderer extends MobRenderer<CelestialJellyfishEntity, Jel
 	@Override
 	public ResourceLocation getTextureLocation(CelestialJellyfishEntity pEntity)
 	{
-		return ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "textures/entity/jellyfish.png");
+		return new ResourceLocation(BossesUnleashed.MODID, "textures/entity/jellyfish.png");
 	}
 }

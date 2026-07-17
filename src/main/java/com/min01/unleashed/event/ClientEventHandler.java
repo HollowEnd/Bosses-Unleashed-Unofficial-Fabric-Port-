@@ -1,8 +1,5 @@
 package com.min01.unleashed.event;
 
-import java.util.Map;
-import java.util.Objects;
-
 import com.min01.unleashed.BossesUnleashed;
 import com.min01.unleashed.entity.UnleashedEntities;
 import com.min01.unleashed.entity.model.BearTrapModel;
@@ -16,116 +13,67 @@ import com.min01.unleashed.entity.renderer.CelestialJellyfishRenderer;
 import com.min01.unleashed.entity.renderer.CelestialOrbRenderer;
 import com.min01.unleashed.entity.renderer.MadLumberjackRenderer;
 import com.min01.unleashed.entity.renderer.NoneRenderer;
-import com.min01.unleashed.entity.renderer.layer.CelestialJellyfishArmorLayer;
 import com.min01.unleashed.item.CelestialJellyfishUmbrellaItem;
 import com.min01.unleashed.item.UnleashedItems;
 import com.min01.unleashed.item.model.CelestialJellyfishArmorModel;
-import com.min01.unleashed.misc.UnleashedArmPoses;
+import com.min01.unleashed.item.renderer.CelestialArmorRenderer;
+import com.min01.unleashed.item.renderer.CelestialUmbrellaRenderer;
 import com.min01.unleashed.particle.CelestialExplosionParticle;
 import com.min01.unleashed.particle.UnleashedParticles;
 import com.min01.unleashed.shader.UnleashedShaders;
 import com.min01.unleashed.world.effects.CelestialFieldDimensionSpecialEffects;
+import com.min01.unleashed.world.UnleashedWorlds;
 
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.minecraft.server.packs.PackType;
 
-@Mod.EventBusSubscriber(modid = BossesUnleashed.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-public class ClientEventHandler 
+public final class ClientEventHandler
 {
-	@SubscribeEvent
-	public static void onFMLClientSetup(FMLClientSetupEvent event)
-	{
-		event.enqueueWork(() ->
-		{
-			UnleashedArmPoses.registerArmPoses();
-	        ItemProperties.register(UnleashedItems.CELESTIAL_JELLYFISH_UMBRELLA.get(), ResourceLocation.parse("folded"), (pStack, pLevel, pEntity, pSeed) ->
-	        {
-	        	return CelestialJellyfishUmbrellaItem.isUnfolded(pStack) ? 0.0F : 1.0F;
-	        });
-		});
-	}
-	
-    @SubscribeEvent
-    public static void onRegisterDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event)
-    {
-    	event.register(ResourceLocation.fromNamespaceAndPath(BossesUnleashed.MODID, "celestial_field"), new CelestialFieldDimensionSpecialEffects());
-    }
-	
-	@SubscribeEvent
-	public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event)
-	{
-		event.registerReloadListener(new UnleashedShaders());
-	}
-	
-	@SubscribeEvent
-	public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event)
-	{
-		event.registerSpriteSet(UnleashedParticles.CELESTIAL_EXPLOSION.get(), CelestialExplosionParticle.Provider::new);
-	}
-	
-    @SubscribeEvent
-    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event)
-    {
-    	event.registerLayerDefinition(JellyfishModel.LAYER_LOCATION, JellyfishModel::createBodyLayer);
-    	event.registerLayerDefinition(CelestialJellyfishModel.LAYER_LOCATION, CelestialJellyfishModel::createBodyLayer);
-    	event.registerLayerDefinition(CelestialOrbModel.LAYER_LOCATION, CelestialOrbModel::createBodyLayer);
-    	event.registerLayerDefinition(CelestialJellyfishArmorModel.LAYER_LOCATION, CelestialJellyfishArmorModel::createBodyLayer);
+    private ClientEventHandler() {}
 
-    	event.registerLayerDefinition(MadLumberjackModel.LAYER_LOCATION, MadLumberjackModel::createBodyLayer);
-    	event.registerLayerDefinition(BearTrapModel.LAYER_LOCATION, BearTrapModel::createBodyLayer);
-    }
-    
-    @SubscribeEvent
-    public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event)
+    public static void register()
     {
-    	event.registerEntityRenderer(UnleashedEntities.CAMERA_SHAKE.get(), NoneRenderer::new);
-    	
-    	event.registerEntityRenderer(UnleashedEntities.CELESTIAL_JELLYFISH.get(), CelestialJellyfishRenderer::new);
-    	event.registerEntityRenderer(UnleashedEntities.CELESTIAL_ORB.get(), CelestialOrbRenderer::new);
-    	event.registerEntityRenderer(UnleashedEntities.CELESTIAL_BEAM.get(), CelestialBeamRenderer::new);
-    	event.registerEntityRenderer(UnleashedEntities.WORMHOLE.get(), NoneRenderer::new);
-    	event.registerEntityRenderer(UnleashedEntities.BLACKHOLE.get(), NoneRenderer::new);
-    	
-    	event.registerEntityRenderer(UnleashedEntities.MAD_LUMBERJACK.get(), MadLumberjackRenderer::new);
-    	event.registerEntityRenderer(UnleashedEntities.BEAR_TRAP.get(), BearTrapRenderer::new);
+        CelestialUmbrellaRenderer.registerModels();
+        BuiltinItemRendererRegistry.INSTANCE.register(UnleashedItems.CELESTIAL_JELLYFISH_UMBRELLA.get(), new CelestialUmbrellaRenderer());
+        ItemProperties.register(UnleashedItems.CELESTIAL_JELLYFISH_UMBRELLA.get(), new ResourceLocation("folded"),
+            (stack, level, entity, seed) -> CelestialJellyfishUmbrellaItem.isUnfolded(stack) ? 0.0F : 1.0F);
+
+        CelestialFieldDimensionSpecialEffects skyEffects = new CelestialFieldDimensionSpecialEffects();
+        DimensionRenderingRegistry.registerDimensionEffects(new ResourceLocation(BossesUnleashed.MODID, "celestial_field"), skyEffects);
+        DimensionRenderingRegistry.registerSkyRenderer(UnleashedWorlds.CELESTIAL_FIELD, context ->
+            skyEffects.renderSky(context.world(), (int) context.world().getDayTime(), context.tickDelta(), context.matrixStack(),
+                context.camera(), context.projectionMatrix(), false, () -> {}));
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new UnleashedShaders());
+        ParticleFactoryRegistry.getInstance().register(UnleashedParticles.CELESTIAL_EXPLOSION.get(), CelestialExplosionParticle.Provider::new);
+
+        EntityModelLayerRegistry.registerModelLayer(JellyfishModel.LAYER_LOCATION, JellyfishModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CelestialJellyfishModel.LAYER_LOCATION, CelestialJellyfishModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CelestialOrbModel.LAYER_LOCATION, CelestialOrbModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(CelestialJellyfishArmorModel.LAYER_LOCATION, CelestialJellyfishArmorModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(MadLumberjackModel.LAYER_LOCATION, MadLumberjackModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(BearTrapModel.LAYER_LOCATION, BearTrapModel::createBodyLayer);
+
+        EntityRendererRegistry.register(UnleashedEntities.CAMERA_SHAKE.get(), NoneRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.CELESTIAL_JELLYFISH.get(), CelestialJellyfishRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.CELESTIAL_ORB.get(), CelestialOrbRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.CELESTIAL_BEAM.get(), CelestialBeamRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.WORMHOLE.get(), NoneRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.BLACKHOLE.get(), NoneRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.MAD_LUMBERJACK.get(), MadLumberjackRenderer::new);
+        EntityRendererRegistry.register(UnleashedEntities.BEAR_TRAP.get(), BearTrapRenderer::new);
+
+        ArmorRenderer.register(new CelestialArmorRenderer(),
+            UnleashedItems.CELESTIAL_JELLYFISH_MASK.get(),
+            UnleashedItems.CELESTIAL_JELLYFISH_CHESTPLATE.get(),
+            UnleashedItems.CELESTIAL_JELLYFISH_LEGGINGS.get(),
+            UnleashedItems.CELESTIAL_JELLYFISH_BOOTS.get());
     }
-    
-	@SuppressWarnings({ "unchecked", "deprecation" })
-	@SubscribeEvent
-	public static void onAddLayers(EntityRenderersEvent.AddLayers event)
-	{
-		Map<EntityType<?>, EntityRenderer<?>> renderers = ObfuscationReflectionHelper.getPrivateValue(EntityRenderersEvent.AddLayers.class, event, "renderers");
-		renderers.values().stream()
-		.filter(LivingEntityRenderer.class::isInstance)
-		.map(LivingEntityRenderer.class::cast)
-		.forEach(t -> addLayers(t, event.getEntityModels()));
-		
-		event.getSkins().forEach(renderer -> 
-		{
-			LivingEntityRenderer<Player, HumanoidModel<Player>> skin = event.getSkin(renderer);
-			addLayers(Objects.requireNonNull(skin), event.getEntityModels());
-		});
-	}
-	
-	private static <T extends LivingEntity, M extends HumanoidModel<T>> void addLayers(LivingEntityRenderer<T, M> renderer, EntityModelSet model)
-	{
-		renderer.addLayer(new CelestialJellyfishArmorLayer<>(renderer, new HumanoidModel<>(model.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(model.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR))));
-	}
 }
